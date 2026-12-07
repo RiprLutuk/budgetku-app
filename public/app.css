@@ -5028,7 +5028,7 @@ body {
 
 /* Savings is an action list, not a dashboard inside a dashboard. */
 #app[data-view="goals"] .goals-content {
-  width: min(100%, 1320px);
+  width: min(100%, var(--page-content-width));
   gap: 12px;
 }
 
@@ -5513,7 +5513,7 @@ body {
   --title-page: 22px;
   --title-section: 16px;
   --text-meta: 11px;
-  --page-content-width: 1180px;
+  --page-content-width: 1440px;
 }
 
 #app[data-view] .content {
