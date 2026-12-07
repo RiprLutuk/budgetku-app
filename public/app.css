@@ -1903,7 +1903,7 @@ body {
   background: var(--accent-soft);
 }
 .content {
-  max-width: 1180px;
+  max-width: var(--page-content-width);
   margin: 0 auto;
   padding: 26px clamp(16px, 3vw, 36px) 44px;
 }
@@ -2892,7 +2892,7 @@ button:active {
   justify-content: space-between;
   gap: 20px;
   width: 100%;
-  max-width: 1180px;
+  max-width: var(--page-content-width);
   margin: 0 auto;
   padding: 24px clamp(16px, 3vw, 36px) 0;
 }
@@ -5518,6 +5518,7 @@ body {
 
 #app[data-view] .content {
   width: min(100%, var(--page-content-width));
+  max-width: var(--page-content-width);
   margin-inline: auto;
   padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
 }
