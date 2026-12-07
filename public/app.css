@@ -5222,15 +5222,20 @@ body {
   background: var(--primary-soft);
 }
 
-.goal-history-dialog { width: min(100% - 28px, 520px); }
-.goal-history-hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
-.goal-history-rows { display: grid; max-height: min(50vh, 400px); overflow: auto; border-top: 1px solid var(--border); }
-.goal-history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--dark); font: inherit; text-align: left; }
-.goal-history-row:hover, .goal-history-row:focus-visible { color: var(--primary); background: var(--primary-soft); }
+.goal-history-dialog { width: min(100% - 28px, 520px); gap: 10px; }
+.goal-history-dialog .dialog-head { align-items: center; }
+.goal-history-dialog .dialog-head .icon-btn { width: 36px; min-width: 36px; height: 36px; min-height: 36px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--muted); }
+.goal-history-dialog .dialog-head .icon-btn:hover, .goal-history-dialog .dialog-head .icon-btn:focus-visible { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.goal-history-hint { margin: -2px 0 2px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.goal-history-rows { display: grid; max-height: min(50vh, 400px); overflow: auto; }
+.goal-history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 11px 10px; border: 1px solid transparent; border-top-color: var(--border); background: transparent; color: var(--dark); font: inherit; text-align: left; }
+.goal-history-row:last-child { border-bottom-color: var(--border); }
+.goal-history-row:hover, .goal-history-row:focus-visible { border-color: var(--primary); border-radius: 10px; color: var(--primary); background: var(--primary-soft); }
 .goal-history-row > span { display: grid; min-width: 0; gap: 2px; }
 .goal-history-row strong { font-family: var(--font-data); font-size: 13px; }
 .goal-history-row small, .goal-history-row time { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.goal-history-row time { flex: 0 0 auto; }
+.goal-history-date { display: inline-flex !important; grid-template-columns: auto 14px; align-items: center; flex: 0 0 auto; gap: 7px !important; }
+.goal-history-date .icon { width: 14px; height: 14px; color: var(--primary); }
 
 @media (min-width: 821px) {
   #app[data-view="goals"] .goal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

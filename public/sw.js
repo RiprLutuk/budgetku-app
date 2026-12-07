@@ -1,4 +1,4 @@
-const CACHE = 'budgetku-family-v45-desktop-container-assets';
+const CACHE = 'budgetku-family-v46-goal-history-dialog-assets';
 const ASSETS = [
   '/',
   '/index.html',
