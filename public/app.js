@@ -573,6 +573,7 @@ function renderGoals() {
       const goal = snapshot.goals.find((item) => item.id === goalId);
       openTx({ type: "income", note: `Pencairan ${goal.name}`, goalId: goal.id });
     },
+    onViewHistoryMonth: (month) => navigate("transactions", month),
   });
 }
 function renderReceipts() {
@@ -856,13 +857,17 @@ function bindCommon() {
       }),
   );
 }
-function navigate(view) {
+function navigate(view, requestedMonth = null) {
   const fromMenu = moreDialog.open;
-  applyNavigation(navigation.save({ view, month: followingCurrentMonth ? null : currentMonth }));
+  const previousMonth = currentMonth;
+  const targetMonth = requestedMonth || (followingCurrentMonth ? null : currentMonth);
+  applyNavigation(navigation.save({ view, month: targetMonth }));
   monthPicker.blur();
   setMoreOpen(false);
+  renderChrome();
   render();
   appMain.scrollTo({ top: 0, behavior: "instant" });
+  if (currentMonth !== previousMonth) refreshSnapshot().catch((error) => toast(error.message));
   if (fromMenu) pageTitle.focus({ preventScroll: true });
 }
 function applyNavigation(state) {

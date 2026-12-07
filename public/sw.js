@@ -1,4 +1,4 @@
-const CACHE = 'budgetku-family-v42-debt-integrity-assets';
+const CACHE = 'budgetku-family-v43-goal-history-assets';
 const ASSETS = [
   '/',
   '/index.html',

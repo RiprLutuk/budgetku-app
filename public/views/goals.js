@@ -15,7 +15,7 @@ function goalStatus(plan) {
   return ['Berjalan', 'active'];
 }
 
-export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveGoal, onWithdrawGoal, api, toast, refresh }) {
+export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveGoal, onWithdrawGoal, onViewHistoryMonth, api, toast, refresh }) {
   const goals = snapshot.goals || [];
   const totals = summarizeGoals(goals);
   const { current: totalCurrent } = totals;
@@ -34,7 +34,7 @@ export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveG
       </div>
       <div class="goal-card-values"><strong>${rupiah(goal.current)}</strong><span>Target ${rupiah(goal.target)}</span></div>
       <div class="progress goal-progress" role="progressbar" aria-label="Progres ${escapeHtml(goal.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div>
-      <div class="goal-card-foot"><div class="goal-card-plan"><span>${plan.complete ? 'Target tercapai' : `Sisa <strong>${rupiah(plan.remaining)}</strong>`}</span>${pace ? `<small class="goal-pace goal-pace-${tone}"${paceTitle ? ` title="${escapeHtml(paceTitle)}"` : ''}>${escapeHtml(pace)}</small>` : ''}</div><div class="goal-card-actions" role="group" aria-label="Aksi ${escapeHtml(goal.name)}"><button type="button" class="icon-btn goal-save" data-goal-id="${escapeHtml(goal.id)}" aria-label="Tambah setoran ke ${escapeHtml(goal.name)}" title="Tambah setoran">${icon('plus')}<span>Setor</span></button><details class="goal-more"><summary aria-label="Aksi lain untuk ${escapeHtml(goal.name)}" title="Aksi lain">${icon('ellipsis')}</summary><div class="goal-more-menu">${Number(goal.current) > 0 ? `<button type="button" class="goal-withdraw" data-goal-id="${escapeHtml(goal.id)}">${icon('down')}<span>Gunakan uang</span></button>` : ''}<button type="button" class="goal-edit" data-goal-id="${escapeHtml(goal.id)}">${icon('edit')}<span>Ubah tujuan</span></button><button type="button" class="danger-action goal-delete" data-goal-id="${escapeHtml(goal.id)}">${icon('trash')}<span>Hapus tujuan</span></button></div></details></div></div>
+      <div class="goal-card-foot"><div class="goal-card-plan"><span>${plan.complete ? 'Target tercapai' : `Sisa <strong>${rupiah(plan.remaining)}</strong>`}</span>${pace ? `<small class="goal-pace goal-pace-${tone}"${paceTitle ? ` title="${escapeHtml(paceTitle)}"` : ''}>${escapeHtml(pace)}</small>` : ''}</div><div class="goal-card-actions" role="group" aria-label="Aksi ${escapeHtml(goal.name)}"><button type="button" class="goal-history" data-goal-history="${escapeHtml(goal.id)}">Riwayat</button><button type="button" class="icon-btn goal-save" data-goal-id="${escapeHtml(goal.id)}" aria-label="Tambah setoran ke ${escapeHtml(goal.name)}" title="Tambah setoran">${icon('plus')}<span>Setor</span></button><details class="goal-more"><summary aria-label="Aksi lain untuk ${escapeHtml(goal.name)}" title="Aksi lain">${icon('ellipsis')}</summary><div class="goal-more-menu">${Number(goal.current) > 0 ? `<button type="button" class="goal-withdraw" data-goal-id="${escapeHtml(goal.id)}">${icon('down')}<span>Gunakan uang</span></button>` : ''}<button type="button" class="goal-edit" data-goal-id="${escapeHtml(goal.id)}">${icon('edit')}<span>Ubah tujuan</span></button><button type="button" class="danger-action goal-delete" data-goal-id="${escapeHtml(goal.id)}">${icon('trash')}<span>Hapus tujuan</span></button></div></details></div></div>
     </article>`;
   };
 
@@ -45,9 +45,11 @@ export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveG
     </section>
     <section class="list-surface goals-board" aria-label="Daftar goals"><div class="goal-cards">${goals.length ? goals.map(renderGoal).join('') : `<div class="empty goal-empty"><span>Belum ada goal. Mulai dari dana darurat atau tujuan paling dekat.</span><button type="button" class="secondary" data-add-goal>${icon('plus')}<span>Buat goal pertama</span></button></div>`}</div></section>
     <dialog id="goalEditor" aria-labelledby="goalEditorTitle"><form id="goalForm" class="dialog-card form-stack" novalidate><div class="dialog-head"><div><span class="eyebrow">GOAL SETUP</span><h3 id="goalEditorTitle">Tambah goal</h3></div><button type="button" class="icon-btn" data-goal-close aria-label="Tutup dialog" title="Tutup">${icon('close')}</button></div><label for="goalName">Nama goal<input id="goalName" name="name" maxlength="60" placeholder="Dana darurat" required></label><div class="goal-suggestions"><span>Saran cepat</span><div class="goal-suggestion-scroll" aria-label="Pilihan saran goal">${suggestions.map((suggestion) => `<button type="button" class="suggestion-chip" data-suggestion="${escapeHtml(suggestion)}">${escapeHtml(suggestion)}</button>`).join('')}</div></div><div class="form-grid"><label for="goalTarget">Target nominal (Rp)<input id="goalTarget" name="target" class="money-input" inputmode="numeric" autocomplete="off" placeholder="50.000.000" required></label><label for="goalInitial">Saldo awal (Rp)<input id="goalInitial" name="initial_balance" class="money-input" inputmode="numeric" autocomplete="off" value="0" required><span class="field-help">Isi hanya saldo yang sudah ada sebelum dicatat di aplikasi.</span></label></div><label for="goalPurpose">Karakter goal<select id="goalPurpose" name="purpose"><option value="general">Tujuan umum</option><option value="emergency">Dana darurat</option></select><span class="field-help">Dana darurat dipakai khusus untuk menghitung runway perlindungan keluarga.</span></label><label for="goalDate">Target tanggal (opsional)<input id="goalDate" name="target_date" type="date" min="${localDateValue()}"><span id="goalEstimate" class="field-help">Tambahkan tanggal untuk melihat kebutuhan setoran per bulan.</span></label><p id="goalFormMessage" class="form-message" role="status" aria-live="polite" hidden></p><div class="form-footer"><div></div><div class="actions"><button type="button" class="secondary" data-goal-close>Batal</button><button type="submit" class="primary">${icon('check')}<span>Simpan</span></button></div></div></form></dialog>
+    <dialog id="goalHistory" aria-labelledby="goalHistoryTitle"><section class="dialog-card goal-history-dialog"><div class="dialog-head"><div><span class="eyebrow">RIWAYAT SETORAN</span><h3 id="goalHistoryTitle">Setoran</h3></div><button type="button" class="icon-btn" data-goal-history-close aria-label="Tutup riwayat" title="Tutup">${icon('close')}</button></div><p class="goal-history-hint">Pilih setoran untuk membuka histori transaksi pada bulan tersebut.</p><div id="goalHistoryRows" class="goal-history-rows" aria-live="polite"></div></section></dialog>
   </div>`;
 
   const dialog = container.querySelector('#goalEditor');
+  const historyDialog = container.querySelector('#goalHistory');
   const form = container.querySelector('#goalForm');
   const fields = { name: form.elements.name, target: form.elements.target, initial: form.elements.initial_balance, purpose: form.elements.purpose, date: form.elements.target_date };
   let editingGoal = null;
@@ -97,6 +99,7 @@ export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveG
   };
   container.querySelectorAll('[data-add-goal]').forEach((button) => { button.onclick = () => openEditor(); });
   container.querySelectorAll('[data-goal-close]').forEach((button) => { button.onclick = () => dialog.close(); });
+  container.querySelector('[data-goal-history-close]').onclick = () => historyDialog.close();
   container.querySelectorAll('[data-suggestion]').forEach((button) => { button.onclick = () => { fields.name.value = button.dataset.suggestion; fields.name.focus(); }; });
   [fields.target, fields.initial, fields.date].forEach((field) => {
     field.addEventListener('input', updateEstimate);
@@ -115,6 +118,22 @@ export function renderGoals(container, { snapshot, currentMonth, rupiah, onSaveG
     } catch (error) { message(error.message, 'bad'); }
   });
   container.querySelectorAll('.goal-save').forEach((button) => { button.onclick = () => onSaveGoal(button.dataset.goalId); });
+  container.querySelectorAll('[data-goal-history]').forEach((button) => {
+    button.onclick = async () => {
+      const goal = goals.find((item) => item.id === button.dataset.goalHistory);
+      if (!goal) return;
+      const rows = historyDialog.querySelector('#goalHistoryRows');
+      historyDialog.querySelector('#goalHistoryTitle').textContent = goal.name;
+      rows.innerHTML = '<div class="empty">Memuat riwayat setoran…</div>';
+      historyDialog.showModal();
+      try {
+        const result = await api(`/api/goals/${encodeURIComponent(goal.id)}/deposits`);
+        const deposits = result.deposits || [];
+        rows.innerHTML = deposits.length ? deposits.map((deposit) => `<button type="button" class="goal-history-row" data-history-month="${escapeHtml(deposit.tx_date.slice(0, 7))}"><span><strong>${rupiah(deposit.amount)}</strong><small>${escapeHtml(deposit.note || 'Setoran tabungan')} · ${escapeHtml(deposit.created_by_name || '')}</small></span><time datetime="${escapeHtml(deposit.tx_date)}">${escapeHtml(dateFormatter.format(new Date(`${deposit.tx_date}T00:00:00`)))}</time></button>`).join('') : '<div class="empty">Belum ada setoran tercatat untuk goal ini.</div>';
+        rows.querySelectorAll('[data-history-month]').forEach((row) => { row.onclick = () => { historyDialog.close(); onViewHistoryMonth(row.dataset.historyMonth); }; });
+      } catch (error) { rows.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`; }
+    };
+  });
   container.querySelectorAll('.goal-withdraw').forEach((button) => { button.onclick = () => onWithdrawGoal(button.dataset.goalId); });
   container.querySelectorAll('.goal-edit').forEach((button) => { button.onclick = () => openEditor(goals.find((goal) => goal.id === button.dataset.goalId)); });
   container.querySelectorAll('.goal-delete').forEach((button) => {

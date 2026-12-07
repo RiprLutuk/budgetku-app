@@ -5028,6 +5028,7 @@ body {
 
 /* Savings is an action list, not a dashboard inside a dashboard. */
 #app[data-view="goals"] .goals-content {
+  width: min(100%, 1320px);
   gap: 12px;
 }
 
@@ -5202,6 +5203,37 @@ body {
   min-width: 70px;
   padding-inline: 8px;
   font-size: 10px;
+}
+
+#app[data-view="goals"] .goal-history {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#app[data-view="goals"] .goal-history:hover,
+#app[data-view="goals"] .goal-history:focus-visible {
+  background: var(--primary-soft);
+}
+
+.goal-history-dialog { width: min(100% - 28px, 520px); }
+.goal-history-hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.goal-history-rows { display: grid; max-height: min(50vh, 400px); overflow: auto; border-top: 1px solid var(--border); }
+.goal-history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--dark); font: inherit; text-align: left; }
+.goal-history-row:hover, .goal-history-row:focus-visible { color: var(--primary); background: var(--primary-soft); }
+.goal-history-row > span { display: grid; min-width: 0; gap: 2px; }
+.goal-history-row strong { font-family: var(--font-data); font-size: 13px; }
+.goal-history-row small, .goal-history-row time { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.goal-history-row time { flex: 0 0 auto; }
+
+@media (min-width: 821px) {
+  #app[data-view="goals"] .goal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 760px) {

@@ -619,6 +619,25 @@ app.post("/api/goals", async (c) => {
   return json(c, { ok: true, id: goalId }, 201);
 });
 
+app.get("/api/goals/:id/deposits", async (c) => {
+  const db = getDb(c.env.DB);
+  const user = await requireUser(c);
+  if (!user) return;
+  const household = await requireHousehold(c, user);
+  if (!household) return;
+  const goalId = c.req.param("id");
+  const goal = await queryOne(db, "SELECT id FROM goals WHERE id=? AND household_id=?", [goalId, household.id]);
+  if (!goal) return json(c, { error: "Goal tidak ditemukan" }, 404);
+  const deposits = await db.execute({
+    sql: `SELECT t.id,t.amount,t.note,t.tx_date,u.name AS created_by_name
+      FROM transactions t JOIN users u ON u.id=t.user_id
+      WHERE t.household_id=? AND t.goal_id=? AND t.type='expense'
+      ORDER BY t.tx_date DESC,t.created_at DESC,t.id DESC LIMIT 60`,
+    args: [household.id, goalId],
+  });
+  return json(c, { deposits: deposits.rows });
+});
+
 app.put("/api/goals/:id", async (c) => {
   const db = getDb(c.env.DB);
   const user = await requireUser(c);
